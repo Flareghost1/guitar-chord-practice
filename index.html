@@ -200,7 +200,15 @@ input[type=range]{width:100%;accent-color:var(--navy)}
 .ovctl .stop{background:#ff6b4d;padding:10px 22px}
 .bpmv{font-weight:900;font-size:18px;min-width:5.5em;text-align:center}
 .countbig{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:900;color:var(--gold);pointer-events:none;text-shadow:0 4px 30px #000}
-#jam{display:grid;grid-template-rows:auto auto minmax(90px,1fr) auto auto;gap:10px}
+.jamstage{background:#0c1322;color:#fff;border-radius:16px;padding:14px;margin-top:14px;display:grid;gap:10px;scroll-margin-top:60px}
+.jamstage .lane{height:clamp(150px,28vh,240px)}
+.qwrap{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:16px;align-items:start}
+.cnt{position:sticky;top:64px;border-radius:14px;background:#0c1322;color:#fff;padding:12px;text-align:center}
+.cnum{font-size:64px;font-weight:900;line-height:1}.cnum.last{color:#ff6b4d}
+.cdots{display:flex;gap:6px;justify-content:center;margin:8px 0}.cdots i{width:14px;height:14px;border-radius:50%;background:#2a3753}.cdots i.on{background:var(--gold)}.cdots i.on.l{background:#ff6b4d}
+.cnt small{display:block;color:#9fb0cc;font-size:13px}
+.prev{margin-top:10px;font-size:14px;color:var(--mut)}
+@media(max-width:700px){.qwrap{grid-template-columns:minmax(0,1fr)}.cnt{order:-1;top:52px;z-index:5;display:flex;align-items:center;justify-content:center;gap:14px;padding:8px}.cnum{font-size:40px}.cdots{margin:0}}
 .jhud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .jhud .sc{font-size:34px;font-weight:900;line-height:1}
 .jhud .cb{font-size:15px;color:#9fb0cc}
@@ -280,6 +288,7 @@ input[type=range]{width:100%;accent-color:var(--navy)}
 
 <section class="tab" id="t-quiz" hidden>
   <div class="row" style="justify-content:space-between">
+    <button class="btn gold" data-act="tStart" data-o="quiz" id="startQuiz">▶ 스타트</button>
     <div class="seg" id="quizMode"><button data-m="n2c" class="on">숫자 → 코드</button><button data-m="c2n">코드 → 숫자</button><button data-m="name">진행 이름</button><button data-m="flash">빠른 암기</button></div>
     <div class="seg" id="quizKeys"><button data-k="5" class="on">5개 키</button><button data-k="12">12키 전부</button></div>
   </div>
@@ -288,7 +297,8 @@ input[type=range]{width:100%;accent-color:var(--navy)}
 </section>
 
 <section class="tab" id="t-apply" hidden>
-  <div class="seg" id="applyMode"><button data-m="mix" class="on">랜덤</button><button data-m="sec">세컨더리 도미넌트</button><button data-m="m4">4m 차용</button><button data-m="b67">b6-b7 마무리</button></div>
+  <div class="row" style="justify-content:space-between"><button class="btn gold" data-act="tStart" data-o="apply" id="startApply">▶ 스타트</button>
+  <div class="seg" id="applyMode"><button data-m="mix" class="on">랜덤</button><button data-m="sec">세컨더리 도미넌트</button><button data-m="m4">4m 차용</button><button data-m="b67">b6-b7 마무리</button></div></div>
   <div class="score" style="margin-top:12px" id="applyScore"></div>
   <div class="qbox" id="applyBox"></div>
 </section>
@@ -302,11 +312,21 @@ input[type=range]{width:100%;accent-color:var(--navy)}
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">지금 설정</h3><button class="btn sm" data-act="side">설정 바꾸기</button></div>
     <div class="summary" id="jamSum"></div>
     <div class="row" style="margin-top:6px"><span class="small muted">문제 방식</span>
-      <div class="seg" id="jamMode"><button data-m="n2c" class="on">숫자 보고 코드 누르기</button><button data-m="c2c">코드 보고 코드 누르기</button><button data-m="c2n">코드 보고 숫자 누르기</button></div></div>
+      <div class="seg" id="jamMode"><button data-m="n2c" class="on">숫자 보고 코드 누르기</button><button data-m="c2n">코드 보고 숫자 누르기</button></div></div>
     <div class="row" style="margin-top:8px"><span class="small muted">반복</span>
       <div class="seg" id="jamRounds"><button data-m="1">1번</button><button data-m="2" class="on">2번</button><button data-m="4">4번</button><button data-m="0">계속</button></div></div>
     <p class="small muted" style="margin:10px 0 0">키보드: 숫자키 1~9로 버튼을 누를 수 있어요. 소리가 늦게 들리면 설정의 '타이밍 보정'을 조절하세요.</p>
   </div>
+<div id="jam" class="jamstage" hidden>
+  <div class="jhud">
+    <div><div class="sc" id="jamScore">0</div><div class="cb">콤보 <b id="jamCombo">0</b> · 정확도 <span id="jamAcc">-</span></div></div>
+    <div style="text-align:right"><div class="beats" id="jamBeats"></div><div class="cb" id="jamInfo"></div></div>
+  </div>
+  <div id="jamNow"><div><div class="cb" style="color:#9fb0cc;font-size:14px">다음 코드</div><div id="jamNext">-</div></div><div id="jamCd"></div></div>
+  <div class="lane" id="jamLane"><canvas id="jamCv"></canvas><div id="jamJudge"></div><div class="countbig" id="jamCount"></div></div>
+  <div class="jbtns" id="jamBtns"></div>
+  <div class="ovctl"><button class="stop" data-act="jamStop">■ 그만하기</button></div>
+</div>
   <div class="card" style="margin-top:14px"><h3>최고 기록</h3><div class="statbars" id="jamBest"></div></div>
   <div id="jamResult"></div>
 </section>
@@ -375,16 +395,6 @@ input[type=range]{width:100%;accent-color:var(--navy)}
   </div>
 </div>
 
-<div id="jam" class="ovl" hidden>
-  <div class="jhud">
-    <div><div class="sc" id="jamScore">0</div><div class="cb">콤보 <b id="jamCombo">0</b> · 정확도 <span id="jamAcc">-</span></div></div>
-    <div style="text-align:right"><div class="beats" id="jamBeats"></div><div class="cb" id="jamInfo"></div></div>
-  </div>
-  <div id="jamNow"><div><div class="cb" style="color:#9fb0cc;font-size:14px">다음 코드</div><div id="jamNext">-</div></div><div id="jamCd"></div></div>
-  <div class="lane" id="jamLane"><canvas id="jamCv"></canvas><div id="jamJudge"></div><div class="countbig" id="jamCount"></div></div>
-  <div class="jbtns" id="jamBtns"></div>
-  <div class="ovctl"><button class="stop" data-act="jamStop">■ 그만하기</button></div>
-</div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -789,7 +799,7 @@ function toggleSide(force){const app=$('#app'),on=force??!app.classList.contains
 
 /* ================= tabs ================= */
 let tab='learn';
-function showTab(t){if(E&&$('#ov').hidden&&$('#jam').hidden){engineStop(true);NT.jam=null}tab=t;$$('#tabs button[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$$('section.tab').forEach(s=>s.hidden=s.id!=='t-'+t);
+function showTab(t){if(t!==tab){if(JM.st)jamStop();if(E&&$('#ov').hidden){engineStop(true);NT.jam=null}if(MT.on)metroStop(true)}tab=t;$$('#tabs button[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$$('section.tab').forEach(s=>s.hidden=s.id!=='t-'+t);
   if(innerWidth<1024)toggleSide(false);
   ({learn:renderLearn,quiz:()=>{if(!Q.cur)newQuiz();renderQuiz()},apply:()=>{if(!AP.cur)newApply();renderApply()},jam:renderJamTab,song:renderSong,note:()=>{if(!NT.cur)newNote();renderNote()},ear:()=>{if(!EA.cur)newEar();renderEar()},stats:renderStats})[t]()}
 
@@ -832,7 +842,8 @@ function drawLearnBoard(){const c=chord(L.key,L.view),vs=voicings(c.pc,c.q,0);if
 /* ================= quiz ================= */
 const Q={mode:'n2c',all:false,cur:null};
 const qKey=()=>pick(Q.all?KEYS:BASIC);
-function newQuiz(){const key=qKey(),p=weightedProg(),cs=toks(p.p).map(s=>chord(key,s));
+function newQuiz(){newQuiz0();Q.cur.si=0}
+function newQuiz0(){const key=qKey(),p=weightedProg(),cs=toks(p.p).map(s=>chord(key,s));
   if(Q.mode==='n2c'){const d=diat(key).map(c=>c.name);const others=shuffle(KEYS.filter(k=>k!==key)).slice(0,4).flatMap(k=>diat(k).map(c=>c.name)).filter(n=>!d.includes(n));
     Q.cur={key,p,cs,ans:[],pal:shuffle([...d,...shuffle([...new Set(others)]).slice(0,3)]),done:false}}
   else if(Q.mode==='c2n')Q.cur={key,p,cs,ans:[],done:false};
@@ -842,19 +853,20 @@ function renderQuiz(){$$('#quizMode button').forEach(b=>b.classList.toggle('on',
   $('#quizScore').innerHTML=scoreH(Q.mode);const q=Q.cur;let h='';const next=`<button class="btn pri" data-act="qnext">다음 문제 →</button>`;
   if(Q.mode==='n2c'||Q.mode==='c2n'){const n2c=Q.mode==='n2c';
     h+=`<p class="qtitle">${esc(q.key)} 키 · ${esc(q.p.n)}<br><span class="muted" style="font-size:17px;font-weight:700">${n2c?'숫자에 맞는 코드를 순서대로 고르세요':'코드를 숫자로 바꿔보세요'}</span></p>`;
-    h+=`<div class="slots">${q.cs.map((c,i)=>{const a=q.ans[i];const st=q.done?(n2c?a===c.name:a===c.tok)?'good':'bad':a!=null?'fill':'';
+    const tm=timed('quiz');h+=`<div class="slots">${q.cs.map((c,i)=>{const a=q.ans[i];const st=(q.done||(tm&&a!=null))?(n2c?a===c.name:a===c.tok)?'good':'bad':(tm&&i===q.si)?'can':a!=null?'fill':'';
       return `<button class="slot ${st}" data-act="qclr" data-i="${i}"><small>${n2c?esc(c.tok):esc(c.name)}</small>${a!=null?esc(a):'?'}${q.done&&st==='bad'?`<span class="ans">정답 ${esc(n2c?c.name:c.tok)}</span>`:''}</button>`}).join('')}</div>`;
-    if(!q.done)h+=`<div class="pal">${(n2c?q.pal:['1','2','3','4','5','6','7']).map(x=>`<button data-act="qpick" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="small muted">빈칸을 채우면 자동 채점돼요. 채운 칸을 누르면 지워집니다.</p>`;
-    else{const ok=q.cs.every((c,i)=>(n2c?c.name:c.tok)===q.ans[i]);h+=`<div class="fb ${ok?'ok':'no'}">${ok?'정답! ':'아쉬워요. '}${esc(q.key)} 키 ${esc(q.p.n)}: <b>${q.cs.map(c=>esc(c.name)).join(' - ')}</b></div><div class="row" style="margin-top:12px">${next}<button class="btn" data-act="qlisten">▶ 들어보기</button></div>`}}
+    if(!q.done)h+=`<div class="pal">${(n2c?q.pal:['1','2','3','4','5','6','7']).map(x=>`<button data-act="qpick" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="small muted">${tm?'노란 칸을 4카운트 안에 채우세요. 빨리 채우면 다음 칸으로 바로 넘어가요.':'빈칸을 채우면 자동 채점돼요. 채운 칸을 누르면 지워집니다.'}</p>`;
+    else if(tm)h+=`<div class="fb ${q.cs.every((c,i)=>(n2c?c.name:c.tok)===q.ans[i])?'ok':'no'}">${esc(q.key)} 키 ${esc(q.p.n)}: <b>${q.cs.map(c=>esc(c.name)).join(' - ')}</b> · 다음 카운트에 새 문제!</div>`;
+    else if(!tm){const ok=q.cs.every((c,i)=>(n2c?c.name:c.tok)===q.ans[i]);h+=`<div class="fb ${ok?'ok':'no'}">${ok?'정답! ':'아쉬워요. '}${esc(q.key)} 키 ${esc(q.p.n)}: <b>${q.cs.map(c=>esc(c.name)).join(' - ')}</b></div><div class="row" style="margin-top:12px">${next}<button class="btn" data-act="qlisten">▶ 들어보기</button></div>`}}
   else if(Q.mode==='name'){h+=`<p class="qtitle">이 코드진행의 이름은?</p><div class="chips">${q.cs.map(c=>`<span class="ch t-${c.type}">${esc(c.name)}</span>`).join('')}</div><p class="small muted">${esc(q.key)} 키</p>
      <div class="opts">${q.opts.map(o=>`<button data-act="qname" data-id="${o.id}" class="${q.done?(o.id===q.p.id?'good':o.id===q.pickd?'bad':''):''}">${esc(o.n)}<br><span class="small muted">${q.done?esc(o.p.replace(/ /g,'-')):''}</span></button>`).join('')}</div>`;
-    if(q.done)h+=`<div class="fb ${q.pickd===q.p.id?'ok':'no'}">${q.pickd===q.p.id?'정답!':'정답은 '+esc(q.p.n)} · 숫자로는 <b>${esc(q.p.p.replace(/ /g,' - '))}</b></div><div class="row" style="margin-top:12px">${next}<button class="btn" data-act="qlisten">▶ 들어보기</button></div>`}
+    if(q.done)h+=`<div class="fb ${q.pickd===q.p.id?'ok':'no'}">${q.pickd===q.p.id?'정답!':'정답은 '+esc(q.p.n)} · 숫자로는 <b>${esc(q.p.p.replace(/ /g,' - '))}</b></div><div class="row" style="margin-top:12px" ${timed('quiz')?'hidden':''}>${next}<button class="btn" data-act="qlisten">▶ 들어보기</button></div>`}
   else{const c=q.d[q.i];
     if(q.rev)h+=`<p class="qtitle">${esc(c.name)}은(는) ${esc(q.key)} 키의 몇 번?</p><div class="opts">${[1,2,3,4,5,6,7].map(n=>`<button data-act="qflash" data-v="${n-1}" class="${q.done?(n-1===q.i?'good':n-1===q.pickd?'bad':''):''}">${n}</button>`).join('')}</div>`;
     else h+=`<p class="qtitle">${esc(q.key)} 키의 <span class="num" style="vertical-align:middle">${q.i+1}</span> 은(는)?</p><div class="opts">${q.opts.map(j=>`<button data-act="qflash" data-v="${j}" class="${q.done?(j===q.i?'good':j===q.pickd?'bad':''):''}">${esc(q.d[j].name)}</button>`).join('')}</div>`;
-    if(q.done)h+=`<div class="fb ${q.pickd===q.i?'ok':'no'}">${esc(q.key)} 키: ${q.d.map((x,j)=>j===q.i?`<b>${j+1}=${esc(x.name)}</b>`:`${j+1}=${esc(x.name)}`).join(' · ')}</div><div class="row" style="margin-top:12px">${next}</div>`}
-  h+=`<p class="small muted" style="margin-top:14px">반주에 맞춰 실전처럼 풀고 싶다면 <button class="btn sm" data-act="goJam">합주 퀴즈로 →</button></p>`;
-  $('#quizBox').innerHTML=h}
+    if(q.done)h+=`<div class="fb ${q.pickd===q.i?'ok':'no'}">${esc(q.key)} 키: ${q.d.map((x,j)=>j===q.i?`<b>${j+1}=${esc(x.name)}</b>`:`${j+1}=${esc(x.name)}`).join(' · ')}</div><div class="row" style="margin-top:12px" ${timed('quiz')?'hidden':''}>${next}</div>`}
+  h+=timed('quiz')?prevH(Q.prev):`<p class="small muted" style="margin-top:14px">▶ 스타트를 누르면 설정한 비트로 4카운트마다 문제가 이어져요. 반주에 맞춰 풀려면 <button class="btn sm" data-act="goJam">합주 퀴즈로 →</button></p>`;
+  $('#quizBox').innerHTML=timed('quiz')?`<div class="qwrap"><div>${h}</div>${countH('quiz')}</div>`:h}
 function quizCheck(){const q=Q.cur,n2c=Q.mode==='n2c';if(q.ans.length<q.cs.length||q.ans.some(a=>a==null))return;q.done=true;rec(Q.mode,q.cs.every((c,i)=>(n2c?c.name:c.tok)===q.ans[i]),q.p.id)}
 
 /* ================= apply quiz ================= */
@@ -883,15 +895,17 @@ function renderApply(){$$('#applyMode button').forEach(b=>b.classList.toggle('on
   else if(!a.done){const k=a.fill.length;h+=`<p class="small muted" style="margin:4px 0">${exp.length>1?`${k+1}번째 코드 (${esc(exp[k])} 자리): `:''}근음을 고르고 코드 종류를 고른 뒤 확인을 누르세요.</p>
     <div class="pal">${ROOTS.map((r,i)=>`<button data-act="aroot" data-v="${i}" class="${a.sel.r===i?'on':''}">${r}</button>`).join('')}</div>
     <div class="pal">${QS.map(([q,l])=>`<button data-act="aq" data-v="${q}" class="${a.sel.q===q?'on':''}">${l}</button>`).join('')}</div>
-    <div class="row" style="margin-top:10px"><button class="btn pri" data-act="aok" ${a.sel.r==null||a.sel.q==null?'disabled':''}>확인</button></div>`}
+    <div class="row" style="margin-top:10px" ${timed('apply')?'hidden':''}><button class="btn pri" data-act="aok" ${a.sel.r==null||a.sel.q==null?'disabled':''}>확인</button></div>`}
   else{const fin=a.t.map((s,i)=>a.slot!=null&&i>=a.slot&&i<a.slot+exp.length?exp[i-a.slot]:s);
     const why=a.tech==='sec'?(()=>{const tg=+exp[0].split('/')[1],tc=chord(a.key,String(tg));const cnt=[0,1,2,3,4].map(j=>spell(a.key,tg-1+j,MAJ[(tg-1+j)%7])).join('-');return `${esc(exp[0])} = "${tg}으로 가는 5". 목적 코드 ${esc(tc.name)}에서 다섯 칸(${esc(cnt)}) 세고 7을 붙이면 <b>${esc(chord(a.key,exp[0]).name)}</b>.`})()
       :a.tech==='m4'?`4도 ${esc(chord(a.key,'4').name)}를 마이너로: <b>${esc(chord(a.key,'4m').name)}</b>. 같은 이름의 마이너 키에서 빌려온 코드예요.`
       :`${esc(a.key)} 마이너 키에서 빌린 b6 <b>${esc(chord(a.key,'b6').name)}</b>, b7 <b>${esc(chord(a.key,'b7').name)}</b>을 지나 1로 도착합니다.`;
     h+=`<div class="fb ${a.ok?'ok':'no'}">${a.ok?'정답!':'다시 확인해봐요.'} ${why}${a.miss1?' (자리 찾기에서 한 번 틀려서 오답으로 기록돼요)':''}</div>
     <p style="margin:12px 0 6px;font-weight:700">완성된 진행</p><div class="chips" id="afin">${fin.map(s=>chipH(chord(a.key,s),'none')).join('')}</div>
-    <div class="row" style="margin-top:12px"><button class="btn pri" data-act="anext">다음 문제 →</button><button class="btn" data-act="alisten">▶ 들어보기</button><button class="btn" data-act="ajam">이 진행으로 합주하기</button></div>`;a.fin=fin}
-  $('#applyBox').innerHTML=h}
+    <div class="row" style="margin-top:12px" ${timed('apply')?'hidden':''}><button class="btn pri" data-act="anext">다음 문제 →</button><button class="btn" data-act="alisten">▶ 들어보기</button><button class="btn" data-act="ajam">이 진행으로 합주하기</button></div>`;a.fin=fin}
+  if(timed('apply')){h=h.replace('1단계. ','1단계 (4카운트). ').replace('2단계. 바꿀 코드를 입력하세요.','2단계. 4카운트 안에 근음과 종류를 누르세요 (둘 다 누르면 바로 채점).');if(AP.prev&&AP.prev!==a)h+=`<p class="prev">이전 문제 ${AP.prev.ok?'✓':'✗'} ${esc(AP.prev.key)} 키: ${(AP.prev.fin||[]).map(s=>esc(chord(AP.prev.key,s).name)).join(' - ')}</p>`}
+  else h+=`<p class="small muted" style="margin-top:14px">▶ 스타트를 누르면 설정한 비트로 단계마다 4카운트씩 주어지고, 끊김 없이 다음 문제로 넘어가요.</p>`;
+  $('#applyBox').innerHTML=timed('apply')?`<div class="qwrap"><div>${h}</div>${countH('apply')}</div>`:h}
 
 /* ================= ear ================= */
 const EA={mode:'name',key:'C',cur:null};
@@ -957,7 +971,7 @@ function jamStart(){const r=resolve();const part=S.part==='none'?'gtr':S.part;
   $('#jamBtns').innerHTML=btns.map((b,i)=>`<button class="t-${b.c.type}" data-act="jamHit" data-i="${i}">${i<9?`<kbd>${i+1}</kbd>`:''}${esc(JM.mode==='c2n'?fmtTok(b.tok):b.c.name)}</button>`).join('');
   $('#jamBeats').innerHTML=Array.from({length:E.me.b},(_,i)=>`<i class="${i===0?'a':''}"></i>`).join('');
   $('#jamInfo').textContent=`${r.key} 키 · ${r.bpm} BPM · ${r.meter} · ${GEN[r.genre].n} · 내 파트 ${({gtr:'기타',keys:'키보드',bass:'베이스'})[part]}`;
-  $('#jamResult').innerHTML='';$('#jam').hidden=false;document.body.style.overflow='hidden';updJamHud();resizeLane()}
+  $('#jamResult').innerHTML='';$('#jam').hidden=false;updJamHud();resizeLane();$('#jam').scrollIntoView({behavior:'smooth',block:'start'})}
 function lbl(tok){return JM.mode==='n2c'?fmtTok(tok):chord(JM.st.r.key,tok).name}
 function playPart(tok){const st=JM.st,c=chord(st.r.key,tok),t=T()+.005;
   if(st.part==='keys'){const q2=GEN[st.r.genre].ext7?ext7(c):c.q;keysChord(st.r.tone.keys,t,(QI[q2]||QI['']).map(iv=>55+(((c.pc+iv-55)%12)+12)%12),.9,.5)}
@@ -993,7 +1007,7 @@ function drawLane(tn){const c=laneCtx;if(!c)return;const W=laneW,H=laneH,x0=Math
     if(tg.state==='h'){c.strokeStyle='#39c27a';c.lineWidth=3;c.stroke()}if(tg.state==='m'){c.strokeStyle='#ff5a4a';c.lineWidth=3;c.stroke()}
     c.fillStyle=col[1];c.font=`900 ${Math.min(30,h*.5)}px "Noto Sans KR",system-ui`;c.textBaseline='middle';c.fillText(lbl(ev.tok),x+10,y+h/2);c.globalAlpha=1}
   c.fillStyle='#f2b632';c.fillRect(x0-2,0,4,H);c.globalAlpha=.15;c.fillRect(x0-22,0,44,H);c.globalAlpha=1}
-function jamEnd(){const st=JM.st;$('#jam').hidden=true;document.body.style.overflow='';if(!st)return;const tot=st.n+st.miss;
+function jamEnd(){const st=JM.st;$('#jam').hidden=true;if(!st)return;const tot=st.n+st.miss;
   rec('jam',st.acc>=70);const key=st.r.prog+'|'+st.r.key;const prev=ST.jam[key];if(!prev||st.score>prev.s)ST.jam[key]={n:`${st.r.name} (${st.r.key})`,s:st.score,acc:st.acc};LS.set('cpp.stats',ST);
   $('#jamResult').innerHTML=`<div class="card" style="margin-top:14px"><h3>합주 결과 · ${esc(st.r.name)}</h3><div class="stat3"><div><b>${st.score}</b>점수</div><div><b>${Math.round(st.acc)}%</b>정확도</div><div><b>${st.maxc}</b>최대 콤보</div><div><b>${st.perfect}/${st.great}/${st.good}</b>퍼펙트/그레이트/굿</div><div><b>${st.miss}</b>놓침 · 틀림 ${st.wrong}</div></div>
    <div class="row"><button class="btn gold" data-act="jamStart">▶ 다시 하기</button><button class="btn" data-act="jamFaster">+10 BPM으로 다시</button></div></div>`;JM.st=null;renderJamTab()}
@@ -1018,6 +1032,7 @@ function renderNote(){$$('#noteMode button').forEach(b=>b.classList.toggle('on',
     ${j?`<button class="btn" data-act="nJamStop">■ 정지</button>`:`<button class="btn gold big" data-act="nJam">▶ 반주 시작</button>`}</div>
     <div class="row" style="margin-top:8px"><label class="chk small"><input type="checkbox" id="nShow" ${NT.show!==false?'checked':''}> 코드톤 보이기</label>
     <label class="small">구역 <select id="nWin"><option value="all">전체 지판</option>${[0,2,5,7,9,11].map(w=>`<option value="${w}" ${NT.win==w?'selected':''}>${w}~${w+4}프렛</option>`).join('')}</select></label></div>
+    ${j&&E?`<div class="summary" style="margin-top:10px"><span><i>진행</i>${esc(E.r.name)}</span><span><i>키</i>${esc(E.r.key)}</span><span><i>장르</i>${esc(GEN[E.r.genre].n)}</span><span><i>비트</i>${E.cur.bpm} BPM · ${E.r.meter}</span></div><div class="chips" style="margin-top:6px">${E.ev.map((x,i)=>`<span class="ch t-${x.c.type} ${i===j.ci?'on':''}" style="height:50px;min-width:54px;font-size:17px"><small>${esc(fmtTok(x.tok))}</small>${esc(x.c.name)}</span>`).join('')}</div>`:''}
     ${j?`<div class="hud" style="margin-top:8px"><span><b>${esc(j.cname||'-')}</b> <span class="muted small">다음 ${esc(j.nname||'')}</span></span><span>타겟 <b style="color:var(--gold)">${esc(j.target||'-')}</b></span><span class="small muted">코드톤 ${j.tone}/${j.taps} · 타겟 ${j.hit}</span></div>`:''}`}
   $('#noteBox').innerHTML=h+`<div class="nfig" id="nFig"><svg id="nSvg"></svg></div>`;drawNote();
   $('#nSvg').addEventListener('pointerdown',noteTap)}
@@ -1048,6 +1063,34 @@ function renderStats(){const all=Object.values(ST.modes).reduce((a,m)=>({n:a.n+m
   const w=BASE.map(p=>({p,s:ST.prog[p.id]})).filter(x=>x.s&&x.s.n).sort((a,b)=>a.s.c/a.s.n-b.s.c/b.s.n);
   $('#statWeak').innerHTML=w.length?w.slice(0,6).map(({p,s})=>{const r=Math.round(s.c/s.n*100);return `<div><span>${esc(p.n)}</span><span class="tr"><i style="width:${r}%;background:${r<60?'var(--bad)':r<85?'var(--gold)':'var(--ok)'}"></i></span><span class="small muted">${r}% (${s.n})</span></div>`}).join(''):'<p class="muted">진행 퀴즈를 풀면 여기에 쌓여요.</p>'}
 
+/* ================= timed (4-count) mode for quiz & apply ================= */
+const MT={on:false,owner:null,n:0,b:-1,vis:[]};
+function metroStart(owner){audio();metroStop(true);const r=resolve();Object.assign(MT,{on:true,owner,bpm:r.bpm,n:0,b:-1,vis:[],next:T()+.25});
+  MT.timer=setInterval(()=>{while(MT.next<T()+.12){const b=MT.n%4;drumHit('','x',MT.next,b===0?1:.5);MT.vis.push({t:MT.next,b,n:MT.n});MT.next+=60/MT.bpm;MT.n++}},25);
+  MT.raf=requestAnimationFrame(metroFrame);updStartBtns()}
+function metroStop(silent){clearInterval(MT.timer);cancelAnimationFrame(MT.raf);const was=MT.on;MT.on=false;MT.owner=null;MT.b=-1;if(!silent&&was){if(tab==='quiz')renderQuiz();if(tab==='apply')renderApply()}updStartBtns()}
+function updStartBtns(){for(const[id,o]of[['#startQuiz','quiz'],['#startApply','apply']]){const b=$(id);if(b){const on=MT.on&&MT.owner===o;b.textContent=on?'■ 멈춤':'▶ 스타트';b.classList.toggle('gold',!on);b.classList.toggle('pri',on)}}}
+function metroFrame(){if(!MT.on)return;const now=T();while(MT.vis.length&&MT.vis[0].t<=now){const v=MT.vis.shift();MT.b=v.b;if(v.b===0&&v.n>0)onWindow();paintCount()}MT.raf=requestAnimationFrame(metroFrame)}
+const timed=o=>MT.on&&MT.owner===o;
+function countH(o){if(!timed(o))return '';return `<aside class="cnt"><div class="cnum" id="cNum">${MT.b<0?'준비':MT.b+1}</div><div class="cdots" id="cDots">${[0,1,2,3].map(i=>`<i class="${i<=MT.b?'on':''} ${i===3?'l':''}"></i>`).join('')}</div><small>${MT.bpm} BPM · 4카운트 안에</small></aside>`}
+function paintCount(){const n=$('#cNum');if(!n)return;n.textContent=MT.b+1;n.classList.toggle('last',MT.b===3);$$('#cDots i').forEach((el,i)=>el.classList.toggle('on',i<=MT.b))}
+function onWindow(){if(MT.owner==='quiz'){const q=Q.cur;
+    if(q.done){Q.prev=q;newQuiz();Q.cur.timed=true;renderQuiz();return}
+    if(Q.mode==='n2c'||Q.mode==='c2n'){q.ans[q.si]=q.ans[q.si]??'—';q.si++;if(q.si>=q.cs.length)finishTimedQuiz(q)}
+    else{q.done=true;q.pickd=null;rec(Q.mode,false,q.p&&q.p.id)}
+    renderQuiz()}
+  else if(MT.owner==='apply'){const a=AP.cur;
+    if(a.done){AP.prev=a;newApply();renderApply();return}
+    if(a.step===1){a.miss1=true;a.slot=a.valid[0];a.step=2}
+    else{a.fill.push('—');(a.res||(a.res=[])).push(false);a.sel={r:null,q:null};const exp=expectFor(a.t,a.tech,a.slot);if(a.fill.length>=exp.length){a.done=true;a.ok=false;rec('apply',false)}}
+    renderApply()}}
+function finishTimedQuiz(q){q.done=true;const n2c=Q.mode==='n2c';rec(Q.mode,q.cs.every((c,i)=>(n2c?c.name:c.tok)===q.ans[i]),q.p.id)}
+function prevH(q){if(!q)return '';const n2c=Q.mode==='n2c';if(q.cs&&q.ans){const ok=q.cs.every((c,i)=>(n2c?c.name:c.tok)===q.ans[i]);return `<p class="prev">이전 문제 ${ok?'✓':'✗'} ${esc(q.key)} 키 ${esc(q.p.n)}: ${q.cs.map(c=>esc(c.name)).join(' - ')}</p>`}
+  if(q.p&&q.opts&&q.p.n)return `<p class="prev">이전 문제 ${q.pickd===q.p.id?'✓':'✗'} 정답 ${esc(q.p.n)}</p>`;
+  if(q.d)return `<p class="prev">이전 문제 ${q.pickd===q.i?'✓':'✗'} ${esc(q.key)} 키 ${q.i+1} = ${esc(q.d[q.i].name)}</p>`;return ''}
+function applyConfirm(){const a=AP.cur,exp=expectFor(a.t,a.tech,a.slot),k=a.fill.length,e=chord(a.key,exp[k]);const nm=ROOTS[a.sel.r].split('/')[e.root.includes('b')&&ROOTS[a.sel.r].includes('/')?1:0]+a.sel.q;
+  a.fill.push(nm);(a.res||(a.res=[])).push(a.sel.r===e.pc&&accept(exp[k],a.sel.q));a.sel={r:null,q:null};if(a.fill.length>=exp.length){a.done=true;a.ok=!a.miss1&&a.res.every(Boolean);rec('apply',a.ok)}renderApply()}
+
 /* ================= events ================= */
 function useChart(prog,key){S.prog=prog;if(key)S.key=key;saveS();resolve();renderSide()}
 document.addEventListener('click',ev=>{
@@ -1055,7 +1098,7 @@ document.addEventListener('click',ev=>{
   const tb=ev.target.closest('#tabs button[data-tab]');if(tb){showTab(tb.dataset.tab);return}
   const sg=ev.target.closest('.seg button');
   if(sg){const p=sg.parentElement.id;
-    if(p==='quizMode'){Q.mode=sg.dataset.m;newQuiz();renderQuiz()}else if(p==='quizKeys'){Q.all=sg.dataset.k==='12';newQuiz();renderQuiz()}
+    if(p==='quizMode'){Q.mode=sg.dataset.m;Q.prev=null;newQuiz();renderQuiz()}else if(p==='quizKeys'){Q.all=sg.dataset.k==='12';newQuiz();renderQuiz()}
     else if(p==='applyMode'){AP.mode=sg.dataset.m;newApply();renderApply()}
     else if(p==='earMode'){EA.mode=sg.dataset.m;newEar();renderEar()}else if(p==='earKey'){EA.key=sg.dataset.k;newEar();renderEar()}
     else if(p==='jamMode'){JM.mode=sg.dataset.m;renderJamTab()}else if(p==='jamRounds'){JM.rounds=+sg.dataset.m;renderJamTab()}
@@ -1076,15 +1119,14 @@ document.addEventListener('click',ev=>{
   case'listenCad':qplay(L.key,['4','4m','1','b6','b7','1'],1);break;
   case'useProg':{useChart(L.prog,L.key);const p=LIB.find(x=>x.id===L.prog);if(p){const gmap={'록':'rock','메탈':'metal','블루스':'blues','재즈':'jazz','펑크(Funk)':'funk','디스코':'disco','발라드':'ballad','팝':'pop'};if(gmap[p.g]&&S.genre!=='?'){S.genre=gmap[p.g];saveS();resolve();renderSide()}}showTab('jam');break}
   case'goJam':showTab('jam');break;
-  case'qpick':{const q=Q.cur;if(q.done)break;let i=q.ans.findIndex(a=>a==null);if(i<0)i=q.ans.length;q.ans[i]=d.v;quizCheck();renderQuiz();break}
-  case'qclr':{const q=Q.cur;if(q.done)break;q.ans[+d.i]=null;renderQuiz();break}
+  case'qpick':{const q=Q.cur;if(q.done)break;if(timed('quiz')){q.ans[q.si]=d.v;q.si++;if(q.si>=q.cs.length)finishTimedQuiz(q);renderQuiz();break}let i=q.ans.findIndex(a=>a==null);if(i<0)i=q.ans.length;q.ans[i]=d.v;quizCheck();renderQuiz();break}
+  case'qclr':{const q=Q.cur;if(q.done||timed('quiz'))break;q.ans[+d.i]=null;renderQuiz();break}
   case'qname':{const q=Q.cur;if(q.done)break;q.done=true;q.pickd=d.id;rec('name',d.id===q.p.id,q.p.id);renderQuiz();break}
-  case'qflash':{const q=Q.cur;if(q.done)break;q.done=true;q.pickd=+d.v;const ok=q.pickd===q.i;rec('flash',ok);renderQuiz();if(ok)setTimeout(()=>{if(Q.cur===q){newQuiz();renderQuiz()}},700);break}
+  case'qflash':{const q=Q.cur;if(q.done)break;q.done=true;q.pickd=+d.v;const ok=q.pickd===q.i;rec('flash',ok);renderQuiz();if(ok&&!timed('quiz'))setTimeout(()=>{if(Q.cur===q){newQuiz();renderQuiz()}},700);break}
   case'qnext':newQuiz();renderQuiz();break;
   case'qlisten':qplay(Q.cur.key,toks(Q.cur.p.p),1.1);break;
   case'aslot':{const a=AP.cur;if(a.step!==1)break;const i=+d.i;if(a.valid.includes(i)){a.slot=i;a.step=2}else a.miss1=true;renderApply();break}
-  case'aroot':AP.cur.sel.r=+d.v;renderApply();break;
-  case'aq':AP.cur.sel.q=d.v;renderApply();break;
+  case'aroot':case'aq':{const a=AP.cur;if(act==='aroot')a.sel.r=+d.v;else a.sel.q=d.v;if(timed('apply')&&a.sel.r!=null&&a.sel.q!=null)applyConfirm();else renderApply();break}
   case'aok':{const a=AP.cur,exp=expectFor(a.t,a.tech,a.slot),k=a.fill.length,e=chord(a.key,exp[k]);const nm=ROOTS[a.sel.r].split('/')[e.root.includes('b')&&ROOTS[a.sel.r].includes('/')?1:0]+a.sel.q;
     a.fill.push(nm);(a.res||(a.res=[])).push(a.sel.r===e.pc&&accept(exp[k],a.sel.q));a.sel={r:null,q:null};if(a.fill.length>=exp.length){a.done=true;a.ok=!a.miss1&&a.res.every(Boolean);rec('apply',a.ok)}renderApply();break}
   case'anext':newApply();renderApply();break;
@@ -1106,6 +1148,7 @@ document.addEventListener('click',ev=>{
   case'jamFaster':if(!S.bpmR){S.bpm=Math.min(220,S.bpm+10);saveS();renderSide()}jamStart();break;
   case'jamStop':jamStop();break;
   case'jamHit':jamHit(+d.i);break;
+  case'tStart':{const o=d.o;if(timed(o)){metroStop()}else{if(o==='quiz'){newQuiz();Q.prev=null;metroStart('quiz');renderQuiz()}else{newApply();AP.prev=null;metroStart('apply');renderApply()}}break}
   case'nName':{const q=NT.cur;if(q.done)break;q.done=true;q.ok=+d.v===q.pc;rec('note_name',q.ok);playNote(OPENM[q.s]+q.f);renderNote();if(q.ok)setTimeout(()=>{if(NT.cur===q){newNote();renderNote()}},650);break}
   case'nNext':newNote();renderNote();break;
   case'nGive':{const q=NT.cur;q.all.forEach(k=>q.found.add(k));q.miss=q.miss||1;q.done=true;rec('note_'+NT.mode,false);renderNote();break}
@@ -1136,6 +1179,7 @@ addEventListener('resize',()=>{if(!$('#jam').hidden)resizeLane();if(E&&!$('#ov')
 /* ================= init ================= */
 if(S.side===false||(S.side==null&&innerWidth<1024))$('#app').classList.remove('sideOn');
 resolve();renderSide();renderLearn();
+window.__dbg=()=>({Q,AP,MT,NT,E});
 }
 </script>
 
